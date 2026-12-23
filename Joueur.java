@@ -184,9 +184,140 @@ public class Joueur {
  
 
 
-    public void videGrille() {
-
+ public void videGrille() {
+    for (int i = 0; i < 4; i++) { // On vide la grille 
+        for (int j = 0; j < 4; j++) {
+            grille[i][j] = 0; } }
+     nbreVides = 16; // On remet les compteurs à 0 
     } // fin vide grille 
 
-}//fin de la classe
+public void tourJeu(Joueur adv){
+   
+     Joueur joueur1 = this;
+     Random rand;
+     rand=new Random (); // variable qui permet de tirer au sort 
+     int a= rand.nextInt(4)+1; // Tirer au sort un numéro entre 0 et 3, on rajoute +1 pour que ça soit entre 1 et 4
+     int b= rand.nextInt(4)+1; // Pour avoir 2 couleurs 
+   
+     int tab[]={a,b}; // On définit tab qu'on va utiliser en tant que variable d'entrée
+     int coul= joueur1.choixCouleur(tab); // permet de définir coul qui est la valeur de sortie de la méthode et d'appeler la méthode 
+     
+     int[] coord = joueur1.placeCouleur(coul); // On appelle la méthode placeCouleur pour le joueur1 et on stocke ses coordonnées
+     joueur1.afficher(); // On réaffiche la grille avec le pion qu'il a placé 
+     if (joueur1.verifAligne(coord)){ // On appelle la méthode qui permet de verifier si le joueur a fait un alignement 
+        joueur1.videGrille();
+     }
+     
+     int couladv;
+         if (tab[0] == coul) {//si la couleur est la même que la première couleur tirée
+        couladv = tab[1];//la couleur du pion de l'adversaire est la deuxième couleur tirée
+    } else {
+        couladv = tab[0];//la couleur du pion de l'adversaire est la première couleur tirée
+    }
+    coord = adv.placeCouleur(couladv);
+    adv.afficher();//on affiche la grille de l'adversaire
+    if (adv.verifAligne(coord)) {
+        adv.videGrille();
+    }
 
+    }
+
+public int verifTermine(){
+     if (medRouge && medVerte && medJaune && medBleue){ //si le joueur a gagné
+    return 2;
+     }
+     if (nbreVides==0){ //si le joueur a perdu
+         return 1;
+     }
+     return 0; //la partie n'est pas terminée
+  }//fin verifTermine
+ 
+ public Joueur desigVainqueur(Joueur adv) {
+    int resJoueur = this.verifTermine(); //stocke le résultat du joueur selon verifTermine
+    int resAdv = adv.verifTermine(); //stocke le resultat de l'adversaire selon verifTermine
+    if (resJoueur == 2 || resAdv == 1) {
+        return this; // le joueur a perdu ou l'adversaire a gagné
+    }
+    if (resAdv == 2 || resJoueur == 1) {
+        return adv; // l'adversaire a gagné ou le joueur a perdu
+    }
+    return null; // la partie n'est pas terminée
+ } //fin desigVainqueur
+
+//Pour l'ordinateur
+ public Joueur(){
+    this.pseudo = "ordinateur";
+    medBleue = false; // Au début de la partie l'odrinateur n'a pas encore obtenu de médaille
+    medRouge = false;
+    medJaune = false;
+    medVerte = false;
+    humain = false; // l'ordinateur n'est pas un humain
+    grille = new int[4][4]; // On fait une grille de 4x4
+    } // fin du constructeur ordinateur
+ 
+ 
+ public int choixCouleurIA(int[] tabCoul, Joueur adv){
+        int a = tabCoul[0];
+        int b = tabCoul[1];
+        int coulIA1 = choixIntelligent(a, adv);//valeur obtenue par la première couleur avec choixIntelligent
+        int coulIA2 = choixIntelligent(b, adv);//valeur obtenue par la deuxième couleur avec choixIntelligent
+
+    if (coulIA1 >= coulIA2) {
+        return a;
+    }
+    return b;
+
+ }//fin choixCouleurIA
+ 
+ private int choixIntelligent(int coul, Joueur adv) { //méthode supplémentaire évaluant le choix le plus intelligent pour choixCouleurIA
+    int coulIA = 0; //plus la valeur est elevéen plus la couleur est intéressante
+   
+    if (coul == 1) {
+      if(medRouge){
+       coulIA = coulIA - 5;//j'ai déjà la médaille donc pas besoin de jouer cette couleur    
+      } else {
+       coulIA = coulIA + 1;//je n'ai pas encore la médaille
+      }
+      if (adv.medRouge==false) {
+       coulIA = coulIA + 1;//l'adversaire n'a pas encore la médaille donc il en a besoin
+      }
+    }
+   
+    if (coul == 2) {
+      if(medVerte){
+        coulIA = coulIA - 5;//j'ai déjà la médaille donc pas besoin de jouer cette couleur  
+      } else {
+        coulIA = coulIA + 1;//je n'ai pas encore la médaille 
+      }
+      if (adv.medVerte==false) {
+        coulIA = coulIA + 1;//l'adversaire n'a pas encore la médaille donc il en a besoin
+      }
+    }
+   
+    if (coul == 3) {
+      if(medJaune){
+       coulIA = coulIA - 5;//j'ai déjà la médaille donc pas besoin de jouer cette couleur    
+      } else {
+       coulIA = coulIA + 1;//je n'ai pas encore la médaille
+      }
+      if (adv.medJaune==false) {
+       coulIA = coulIA + 1;//l'adversaire n'a pas encore la médaille donc il en a besoin
+      }
+    }
+   
+    if (coul == 4) {
+      if(medBleue){
+       coulIA = coulIA - 5;//j'ai déjà la médaille donc pas besoin de jouer cette couleur    
+      } else {
+       coulIA = coulIA + 1;//je n'ai pas encore la médaille
+      }
+      if (adv.medBleue==false) {
+       coulIA = coulIA + 1;//l'adversaire n'a pas encore la médaille donc il en a besoin
+      }
+    }
+   
+    return coulIA;
+   
+   }//fin choixIntelligent
+
+}//fin de la classe
